@@ -1,0 +1,482 @@
+{
+  "09161": {
+    "name": "Ingolstadt",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Kreisfreie Stadt"
+  },
+  "09162": {
+    "name": "München",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Kreisfreie Stadt"
+  },
+  "09163": {
+    "name": "Rosenheim",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Kreisfreie Stadt"
+  },
+  "09171": {
+    "name": "Altötting",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09172": {
+    "name": "Berchtesgadener Land",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09173": {
+    "name": "Bad Tölz-Wolfratshausen",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09174": {
+    "name": "Dachau",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09175": {
+    "name": "Ebersberg",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09176": {
+    "name": "Eichstätt",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09177": {
+    "name": "Erding",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09178": {
+    "name": "Freising",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09179": {
+    "name": "Fürstenfeldbruck",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09180": {
+    "name": "Garmisch-Partenkirchen",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09181": {
+    "name": "Landsberg am Lech",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09182": {
+    "name": "Miesbach",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09183": {
+    "name": "Mühldorf a.Inn",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09184": {
+    "name": "München",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09185": {
+    "name": "Neuburg-Schrobenhausen",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09186": {
+    "name": "Pfaffenhofen a.d.Ilm",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09187": {
+    "name": "Rosenheim",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09188": {
+    "name": "Starnberg",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09189": {
+    "name": "Traunstein",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09190": {
+    "name": "Weilheim-Schongau",
+    "regierungsbezirk": "Oberbayern",
+    "type": "Landkreis"
+  },
+  "09261": {
+    "name": "Landshut",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Kreisfreie Stadt"
+  },
+  "09262": {
+    "name": "Passau",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Kreisfreie Stadt"
+  },
+  "09263": {
+    "name": "Straubing",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Kreisfreie Stadt"
+  },
+  "09271": {
+    "name": "Deggendorf",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09272": {
+    "name": "Freyung-Grafenau",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09273": {
+    "name": "Kelheim",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09274": {
+    "name": "Landshut",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09275": {
+    "name": "Passau",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09276": {
+    "name": "Regen",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09277": {
+    "name": "Rottal-Inn",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09278": {
+    "name": "Straubing-Bogen",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09279": {
+    "name": "Dingolfing-Landau",
+    "regierungsbezirk": "Niederbayern",
+    "type": "Landkreis"
+  },
+  "09361": {
+    "name": "Amberg",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Kreisfreie Stadt"
+  },
+  "09362": {
+    "name": "Regensburg",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Kreisfreie Stadt"
+  },
+  "09363": {
+    "name": "Weiden i.d.OPf.",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Kreisfreie Stadt"
+  },
+  "09371": {
+    "name": "Amberg-Sulzbach",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Landkreis"
+  },
+  "09372": {
+    "name": "Cham",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Landkreis"
+  },
+  "09373": {
+    "name": "Neumarkt i.d.OPf.",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Landkreis"
+  },
+  "09374": {
+    "name": "Neustadt a.d.Waldnaab",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Landkreis"
+  },
+  "09375": {
+    "name": "Regensburg",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Landkreis"
+  },
+  "09376": {
+    "name": "Schwandorf",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Landkreis"
+  },
+  "09377": {
+    "name": "Tirschenreuth",
+    "regierungsbezirk": "Oberpfalz",
+    "type": "Landkreis"
+  },
+  "09461": {
+    "name": "Bamberg",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09462": {
+    "name": "Bayreuth",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09463": {
+    "name": "Coburg",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09464": {
+    "name": "Hof",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09471": {
+    "name": "Bamberg",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09472": {
+    "name": "Bayreuth",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09473": {
+    "name": "Coburg",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09474": {
+    "name": "Forchheim",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09475": {
+    "name": "Hof",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09476": {
+    "name": "Kronach",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09477": {
+    "name": "Kulmbach",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09478": {
+    "name": "Lichtenfels",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09479": {
+    "name": "Wunsiedel i. Fichtelgebirge",
+    "regierungsbezirk": "Oberfranken",
+    "type": "Landkreis"
+  },
+  "09561": {
+    "name": "Ansbach",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09562": {
+    "name": "Erlangen",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09563": {
+    "name": "Fürth",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09564": {
+    "name": "Nürnberg",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09565": {
+    "name": "Schwabach",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09571": {
+    "name": "Ansbach",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Landkreis"
+  },
+  "09572": {
+    "name": "Erlangen-Höchstadt",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Landkreis"
+  },
+  "09573": {
+    "name": "Fürth",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Landkreis"
+  },
+  "09574": {
+    "name": "Nürnberger Land",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Landkreis"
+  },
+  "09575": {
+    "name": "Neustadt a.d.Aisch-Bad Windsheim",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Landkreis"
+  },
+  "09576": {
+    "name": "Roth",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Landkreis"
+  },
+  "09577": {
+    "name": "Weißenburg-Gunzenhausen",
+    "regierungsbezirk": "Mittelfranken",
+    "type": "Landkreis"
+  },
+  "09661": {
+    "name": "Aschaffenburg",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09662": {
+    "name": "Schweinfurt",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09663": {
+    "name": "Würzburg",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Kreisfreie Stadt"
+  },
+  "09671": {
+    "name": "Aschaffenburg",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09672": {
+    "name": "Bad Kissingen",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09673": {
+    "name": "Rhön-Grabfeld",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09674": {
+    "name": "Haßberge",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09675": {
+    "name": "Kitzingen",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09676": {
+    "name": "Miltenberg",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09677": {
+    "name": "Main-Spessart",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09678": {
+    "name": "Schweinfurt",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09679": {
+    "name": "Würzburg",
+    "regierungsbezirk": "Unterfranken",
+    "type": "Landkreis"
+  },
+  "09761": {
+    "name": "Augsburg",
+    "regierungsbezirk": "Schwaben",
+    "type": "Kreisfreie Stadt"
+  },
+  "09762": {
+    "name": "Kaufbeuren",
+    "regierungsbezirk": "Schwaben",
+    "type": "Kreisfreie Stadt"
+  },
+  "09763": {
+    "name": "Kempten (Allgäu)",
+    "regierungsbezirk": "Schwaben",
+    "type": "Kreisfreie Stadt"
+  },
+  "09764": {
+    "name": "Memmingen",
+    "regierungsbezirk": "Schwaben",
+    "type": "Kreisfreie Stadt"
+  },
+  "09771": {
+    "name": "Aichach-Friedberg",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09772": {
+    "name": "Augsburg",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09773": {
+    "name": "Dillingen a.d.Donau",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09774": {
+    "name": "Günzburg",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09775": {
+    "name": "Neu-Ulm",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09776": {
+    "name": "Lindau (Bodensee)",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09777": {
+    "name": "Ostallgäu",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09778": {
+    "name": "Unterallgäu",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09779": {
+    "name": "Donau-Ries",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  },
+  "09780": {
+    "name": "Oberallgäu",
+    "regierungsbezirk": "Schwaben",
+    "type": "Landkreis"
+  }
+}
