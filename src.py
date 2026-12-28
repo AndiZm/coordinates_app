@@ -1,64 +1,87 @@
 import random
+import json
+from pathlib import Path
+
 import geopandas as gpd
-from shapely.geometry import Point
 import numpy as np
 import matplotlib.pyplot as plt
+from shapely.geometry import Point
 
-class region(object):
 
-    def __init__(self, gdf_name):
-        gdf_file = "data/" + gdf_name + ".geojson"
-        self.gdf = gpd.read_file(gdf_file)
-        self.boundary = self.gdf.unary_union
+class RandomRegion:
+    """Generate random WGS84 points inside a polygon or multipolygon."""
 
-        self.limits = np.loadtxt("data/" + gdf_name + ".txt")
-        self.lat_range = [self.limits[0,0], self.limits[0,1]]
-        self.lon_range = [self.limits[1,0], self.limits[1,1]]
+    def __init__(self, boundary):
+        if boundary is None or boundary.is_empty:
+            raise ValueError("The selected region has no valid geometry.")
+        self.boundary = boundary
+        self.min_lon, self.min_lat, self.max_lon, self.max_lat = boundary.bounds
 
-    # Extract extreme coordinates
-    def get_extremes(self):
-        x_coords = []
-        y_coords = []
-        
-        for geom in self.gdf.geometry:
-            if geom.geom_type == "Polygon":  # Check if geometry is a Polygon
-                x, y = geom.exterior.xy  # Extract exterior coordinates
-                x_coords.extend(x)
-                y_coords.extend(y)
-            elif geom.geom_type == "MultiPolygon":  # Handle MultiPolygon
-                for polygon in geom.geoms:
-                    x, y = polygon.exterior.xy
-                    x_coords.extend(x)
-                    y_coords.extend(y)
-    
-        lat_range = [np.min(y_coords), np.max(y_coords)]
-        lon_range = [np.min(x_coords), np.max(x_coords)]
-    
-        return lat_range, lon_range
-
-    # In case you don't trust the limits given in the txt
-    def recalculate_limits(self):
-        self.lat_range, self.lon_range = self.get_extremes()
-    
-    # Function to generate a random GPS coordinate within the VGN boundary
     def generate_random_point(self):
+        # Rejection sampling: points are accepted only if they fall inside
+        # the selected administrative boundaries.
         while True:
-            # Generate random latitude and longitude
-            latitude  = random.uniform(self.lat_range[0], self.lat_range[1])
-            longitude = random.uniform(self.lon_range[0], self.lon_range[1])
-            
-            # Create a Point object
-            random_point = Point(longitude, latitude)
-            
-            # Check if the point is within the boundary
-            if random_point.within(self.boundary):
+            latitude = random.uniform(self.min_lat, self.max_lat)
+            longitude = random.uniform(self.min_lon, self.max_lon)
+            point = Point(longitude, latitude)
+            if self.boundary.covers(point):
                 return latitude, longitude
 
-    # Draw n test points to verify the algorithm
+
+class BavariaDistricts:
+    """Load Bavarian municipality geometries and combine them by district key."""
+
+    def __init__(self, geojson_path="data/bavaria.geojson",
+                 config_path="data/bavarian_districts.json"):
+        self.gdf = gpd.read_file(geojson_path)
+        with open(config_path, encoding="utf-8") as f:
+            self.districts = json.load(f)
+
+        # The first five digits of the AGS are the Bavarian district key:
+        # 09 (Bavaria) + the three-digit Kreiskennziffer.
+        self.gdf["_district_key"] = self.gdf["AGS"].astype(str).str[:5]
+
+    def get_region(self, selected_keys):
+        selected_keys = list(selected_keys)
+        if not selected_keys:
+            raise ValueError("Please select at least one district.")
+
+        selected = self.gdf[self.gdf["_district_key"].isin(selected_keys)]
+        found_keys = set(selected["_district_key"].unique())
+        missing = set(selected_keys) - found_keys
+        if missing:
+            raise ValueError(
+                "No geometry found for district key(s): " + ", ".join(sorted(missing))
+            )
+
+        boundary = selected.geometry.union_all()
+        return RandomRegion(boundary)
+
+
+# Backwards-compatible class for the original predefined regions.
+class region(RandomRegion):
+    def __init__(self, gdf_name):
+        gdf_file = Path("data") / f"{gdf_name}.geojson"
+        gdf = gpd.read_file(gdf_file)
+        super().__init__(gdf.geometry.union_all())
+
+        limits_file = Path("data") / f"{gdf_name}.txt"
+        if limits_file.exists():
+            limits = np.loadtxt(limits_file)
+            self.lat_range = [limits[0, 0], limits[0, 1]]
+            self.lon_range = [limits[1, 0], limits[1, 1]]
+        else:
+            self.lat_range = [self.min_lat, self.max_lat]
+            self.lon_range = [self.min_lon, self.max_lon]
+
+    def get_extremes(self):
+        return self.lat_range, self.lon_range
+
+    def recalculate_limits(self):
+        self.lat_range = [self.min_lat, self.max_lat]
+        self.lon_range = [self.min_lon, self.max_lon]
+
     def test_generation(self, n):
-        lats = []; lons = []
-        for i in range (0,n):
-            latitude, longitude = self. generate_random_point()
-            lats.append(latitude)
-            lons.append(longitude)
-        plt.plot(lons, lats, "."); plt.show()
+        lats, lons = zip(*(self.generate_random_point() for _ in range(n)))
+        plt.plot(lons, lats, ".")
+        plt.show()
