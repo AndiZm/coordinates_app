@@ -1,15 +1,19 @@
 import streamlit as st
+import folium
+from shapely.geometry import mapping
+from streamlit_folium import st_folium
 
 from src import BavariaDistricts
 
 
-st.set_page_config(page_title="Random GPS Coordinate Generator", page_icon="📍")
+st.set_page_config(page_title="Random GPS Coordinate Generator", page_icon="📍", layout="wide")
 
 st.title("Random GPS Coordinate Generator")
 st.write(
-    "Wähle die bayerischen Landkreise und kreisfreien Städte aus, "
-    "in denen ein zufälliger GPS-Punkt erzeugt werden darf."
+    "Klicke auf die Landkreise und kreisfreien Städte Bayerns, um sie für "
+    "die Zufallsgenerierung ein- oder auszuschalten."
 )
+
 
 @st.cache_resource
 def load_district_data():
@@ -17,62 +21,139 @@ def load_district_data():
 
 
 district_data = load_district_data()
+all_keys = list(district_data.districts.keys())
 
-# Sort by administrative district, then by type and name.
-regierungsbezirke = [
-    "Oberbayern", "Niederbayern", "Oberpfalz", "Oberfranken",
-    "Mittelfranken", "Unterfranken", "Schwaben",
-]
-labels_by_key = {}
-keys_by_label = {}
-for key, item in district_data.districts.items():
-    type_label = "kreisfreie Stadt" if item["type"] == "Kreisfreie Stadt" else "Landkreis"
-    label = f'{item["name"]} ({type_label})'
-    labels_by_key[key] = label
-    keys_by_label[label] = key
+# By default all 96 Bavarian districts are active, as in the previous version.
+if "selected_districts" not in st.session_state:
+    st.session_state.selected_districts = set(all_keys)
+if "district_map_version" not in st.session_state:
+    st.session_state.district_map_version = 0
 
-all_labels = []
-for reg in regierungsbezirke:
-    reg_labels = [
-        labels_by_key[key]
-        for key, item in district_data.districts.items()
-        if item["regierungsbezirk"] == reg
-    ]
-    all_labels.extend(sorted(reg_labels, key=str.casefold))
+selected_keys = st.session_state.selected_districts
 
-with st.sidebar:
-    st.header("Gebietsauswahl")
-    st.caption("Wähle einzelne Kreise oder mehrere Regierungsbezirke aus.")
+# One GeoJSON feature per administrative district. The selected state controls
+# the fill color and is recalculated whenever Streamlit reruns the app.
+features = []
+for key, info in district_data.districts.items():
+    geometry = district_data.district_geometries.get(key)
+    if geometry is None or geometry.is_empty:
+        continue
+    is_selected = key in selected_keys
+    features.append({
+        "type": "Feature",
+        "id": key,
+        "properties": {
+            "key": key,
+            "name": info["name"],
+            "type": info["type"],
+            "regierungsbezirk": info["regierungsbezirk"],
+            "status": "Ausgewählt" if is_selected else "Nicht ausgewählt",
+            "selected": is_selected,
+        },
+        "geometry": mapping(geometry),
+    })
+feature_collection = {"type": "FeatureCollection", "features": features}
 
-    # Initialize with all 96 Bavarian districts selected.
-    if "selected_districts" not in st.session_state:
-        st.session_state.selected_districts = all_labels
-
-    def select_all():
-        st.session_state.selected_districts = all_labels
-
-    def clear_all():
-        st.session_state.selected_districts = []
-
-    col1, col2 = st.columns(2)
-    col1.button("Alle auswählen", on_click=select_all, use_container_width=True)
-    col2.button("Alle abwählen", on_click=clear_all, use_container_width=True)
-
-    selected_labels = st.multiselect(
-        "Landkreise und kreisfreie Städte",
-        options=all_labels,
-        key="selected_districts",
-        placeholder="Gebiete auswählen ...",
+map_col, info_col = st.columns([3.5, 1])
+with map_col:
+    st.subheader("Gebietsauswahl auf der Karte")
+    m = folium.Map(
+        location=[49.0, 11.4],
+        zoom_start=7,
+        tiles="OpenStreetMap",
+        control_scale=True,
     )
 
-    st.caption(f"{len(selected_labels)} von {len(all_labels)} Gebieten ausgewählt")
+    def district_style(feature):
+        if feature["properties"]["selected"]:
+            return {
+                "fillColor": "#2878B5", "color": "#174A70",
+                "weight": 1.2, "fillOpacity": 0.48,
+            }
+        return {
+            "fillColor": "#D9DEE5", "color": "#687482",
+            "weight": 1.0, "fillOpacity": 0.30,
+        }
 
-selected_keys = [keys_by_label[label] for label in selected_labels]
+    folium.GeoJson(
+        feature_collection,
+        name="Bayerische Kreise",
+        style_function=district_style,
+        highlight_function=lambda feature: {
+            "weight": 3, "color": "#F39C12", "fillOpacity": 0.65,
+        },
+        tooltip=folium.GeoJsonTooltip(
+            fields=["name", "type", "regierungsbezirk", "status"],
+            aliases=["Gebiet:", "Typ:", "Regierungsbezirk:", "Auswahl:"],
+            sticky=True,
+        ),
+    ).add_to(m)
 
+    bounds = [g.bounds for g in district_data.district_geometries.values()]
+    min_lon = min(b[0] for b in bounds)
+    min_lat = min(b[1] for b in bounds)
+    max_lon = max(b[2] for b in bounds)
+    max_lat = max(b[3] for b in bounds)
+    m.fit_bounds([[min_lat, min_lon], [max_lat, max_lon]])
+
+    map_result = st_folium(
+        m,
+        use_container_width=True,
+        height=650,
+        key=f"district_map_{st.session_state.district_map_version}",
+        returned_objects=["last_clicked"],
+    )
+
+    # st_folium returns the coordinates of a map click. Resolve that position
+    # against the district polygons and toggle the containing district.
+    clicked = map_result.get("last_clicked") if map_result else None
+    if clicked and "lat" in clicked and "lng" in clicked:
+        clicked_key = district_data.get_district_at(clicked["lng"], clicked["lat"])
+        if clicked_key is not None:
+            if clicked_key in st.session_state.selected_districts:
+                st.session_state.selected_districts.remove(clicked_key)
+            else:
+                st.session_state.selected_districts.add(clicked_key)
+            # New component key clears the previous click event, so it cannot
+            # toggle the same district a second time on the next rerun.
+            st.session_state.district_map_version += 1
+            st.rerun()
+
+with info_col:
+    st.subheader("Auswahl")
+    st.metric("Aktive Gebiete", f"{len(selected_keys)} / {len(all_keys)}")
+    col1, col2 = st.columns(2)
+    if col1.button("Alle", use_container_width=True):
+        st.session_state.selected_districts = set(all_keys)
+        st.session_state.district_map_version += 1
+        st.rerun()
+    if col2.button("Keine", use_container_width=True):
+        st.session_state.selected_districts = set()
+        st.session_state.district_map_version += 1
+        st.rerun()
+
+    st.markdown(
+        "<span style='display:inline-block;width:12px;height:12px;"
+        "background:#2878B5;border:1px solid #174A70;margin-right:6px;'></span>"
+        "Ausgewählt<br>"
+        "<span style='display:inline-block;width:12px;height:12px;"
+        "background:#D9DEE5;border:1px solid #687482;margin-right:6px;'></span>"
+        "Nicht ausgewählt",
+        unsafe_allow_html=True,
+    )
+    st.caption("Klicke direkt auf einen Kreis, um seinen Status umzuschalten.")
+
+    if selected_keys:
+        selected_names = [district_data.districts[k]["name"] for k in all_keys if k in selected_keys]
+        with st.expander(f"Ausgewählte Gebiete ({len(selected_names)})"):
+            st.write(", ".join(selected_names))
+
+st.divider()
 if st.button(
     "Zufällige GPS-Koordinate generieren",
     type="primary",
     disabled=not selected_keys,
+    use_container_width=True,
 ):
     try:
         selected_region = district_data.get_region(selected_keys)
@@ -84,7 +165,7 @@ if st.button(
         st.error(f"Die Koordinate konnte nicht erzeugt werden: {exc}")
 
 if not selected_keys:
-    st.info("Bitte wähle mindestens einen Landkreis oder eine kreisfreie Stadt aus.")
+    st.info("Bitte wähle mindestens einen Landkreis oder eine kreisfreie Stadt auf der Karte aus.")
 
 with st.expander("Hinweise zu den Gebietsgrenzen"):
     st.write(

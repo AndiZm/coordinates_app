@@ -41,6 +41,21 @@ class BavariaDistricts:
         # 09 (Bavaria) + the three-digit Kreiskennziffer.
         self.gdf["_district_key"] = self.gdf["AGS"].astype(str).str[:5]
 
+        # Pre-compute one geometry per Bavarian district for map rendering
+        # and point-in-polygon lookup after a map click.
+        self.district_geometries = {}
+        for key, group in self.gdf.groupby("_district_key"):
+            if key in self.districts:
+                self.district_geometries[key] = group.geometry.union_all()
+
+    def get_district_at(self, longitude, latitude):
+        """Return the district key containing a clicked WGS84 map position."""
+        point = Point(longitude, latitude)
+        for key, geometry in self.district_geometries.items():
+            if geometry.covers(point):
+                return key
+        return None
+
     def get_region(self, selected_keys):
         selected_keys = list(selected_keys)
         if not selected_keys:
