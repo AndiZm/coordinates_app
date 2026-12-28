@@ -48,6 +48,14 @@ class BavariaDistricts:
             if key in self.districts:
                 self.district_geometries[key] = group.geometry.union_all()
 
+        # A much lighter copy is used only for drawing the interactive map.
+        # The full-resolution geometries above remain untouched for accurate
+        # point-in-polygon checks and random-coordinate generation.
+        self.district_map_geometries = {
+            key: geometry.simplify(0.001, preserve_topology=True)
+            for key, geometry in self.district_geometries.items()
+        }
+
     def get_district_at(self, longitude, latitude):
         """Return the district key containing a clicked WGS84 map position."""
         point = Point(longitude, latitude)

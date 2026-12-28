@@ -31,11 +31,13 @@ if "district_map_version" not in st.session_state:
 
 selected_keys = st.session_state.selected_districts
 
-# One GeoJSON feature per administrative district. The selected state controls
-# the fill color and is recalculated whenever Streamlit reruns the app.
+# Only simplified display geometries are sent to Folium. The full-resolution
+# polygons are retained in district_data for exact selection and random points.
+# This avoids serializing the original ~21 MB municipality GeoJSON on every
+# Streamlit rerun caused by a map click.
 features = []
 for key, info in district_data.districts.items():
-    geometry = district_data.district_geometries.get(key)
+    geometry = district_data.district_map_geometries.get(key)
     if geometry is None or geometry.is_empty:
         continue
     is_selected = key in selected_keys
@@ -142,6 +144,7 @@ with info_col:
         unsafe_allow_html=True,
     )
     st.caption("Klicke direkt auf einen Kreis, um seinen Status umzuschalten.")
+    st.caption("Die Karte verwendet vereinfachte Grenzen für schnelleres Laden; die Koordinaten werden weiterhin mit den originalen Grenzen geprüft.")
 
     if selected_keys:
         selected_names = [district_data.districts[k]["name"] for k in all_keys if k in selected_keys]
