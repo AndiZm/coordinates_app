@@ -1,6 +1,8 @@
+import json
+from pathlib import Path
+
 import streamlit as st
 import streamlit.components.v1 as components
-from pathlib import Path
 
 from src import BavariaDistricts
 
@@ -13,9 +15,8 @@ st.set_page_config(
 
 st.title("Random GPS Coordinate Generator")
 st.write(
-    "Klicke auf die Landkreise und kreisfreien Städte Bayerns, um sie für "
-    "die Zufallsgenerierung ein- oder auszuschalten. Die Auswahl erfolgt "
-    "direkt in der Karte und wird erst bei der Generierung an Python übertragen."
+    "Wähle die Landkreise und kreisfreien Städte direkt auf der Karte aus. "
+    "Die Auswahl wird erst beim Generieren an Python übergeben."
 )
 
 
@@ -26,7 +27,7 @@ def load_district_data():
 
 @st.cache_resource
 def load_map_geojson():
-    """Create the lightweight GeoJSON used only by the browser map."""
+    """Create the simplified GeoJSON used only for browser-side rendering."""
     data = load_district_data()
     features = []
 
@@ -52,8 +53,40 @@ def load_map_geojson():
     return {"type": "FeatureCollection", "features": features}
 
 
+@st.cache_data
+def load_selection_presets():
+    """Build local browser presets for the seven Regierungsbezirke and VGN."""
+    data = load_district_data()
+    by_region = {}
+
+    for key, info in data.districts.items():
+        by_region.setdefault(info["regierungsbezirk"], []).append(key)
+
+    # vgn.geojson contains municipality AGS values. Their first five digits
+    # identify the district. Selecting VGN therefore selects every full
+    # district represented in the VGN dataset (not only the VGN sub-area).
+    vgn_path = Path("data") / "vgn.geojson"
+    vgn_keys = set()
+    if vgn_path.exists():
+        with vgn_path.open(encoding="utf-8") as f:
+            vgn_data = json.load(f)
+        for feature in vgn_data.get("features", []):
+            ags = str(feature.get("properties", {}).get("AGS", ""))
+            district_key = ags[:5]
+            if district_key in data.districts:
+                vgn_keys.add(district_key)
+
+    return {
+        "regierungsbezirke": {
+            name: sorted(keys) for name, keys in sorted(by_region.items())
+        },
+        "vgn": sorted(vgn_keys),
+    }
+
+
 district_data = load_district_data()
 all_keys = list(district_data.districts.keys())
+presets = load_selection_presets()
 
 if "selected_districts" not in st.session_state:
     st.session_state.selected_districts = set(all_keys)
@@ -61,6 +94,13 @@ if "picker_version" not in st.session_state:
     st.session_state.picker_version = 0
 if "generated_coordinate" not in st.session_state:
     st.session_state.generated_coordinate = None
+if "debug_mode" not in st.session_state:
+    st.session_state.debug_mode = False
+
+debug_label = "Debug Mode: EIN" if st.session_state.debug_mode else "Debug Mode: AUS"
+if st.button(debug_label, help="Zeigt die Karte mit dem gewürfelten Punkt nur im Debug Mode."):
+    st.session_state.debug_mode = not st.session_state.debug_mode
+    st.rerun()
 
 component_dir = Path(__file__).parent / "district_picker"
 district_picker = components.declare_component(
@@ -68,23 +108,22 @@ district_picker = components.declare_component(
     path=str(component_dir),
 )
 
-st.subheader("Gebietsauswahl auf der Karte")
+st.subheader("Gebietsauswahl")
 st.caption(
-    "Gebiete lassen sich ohne Neuladen der Streamlit-App ein- und ausschalten. "
-    "Die Zufallsberechnung verwendet weiterhin die originalen, nicht "
-    "vereinfachten Gebietsgrenzen."
+    "Einzelne Gebiete sowie ganze Regierungsbezirke und das VGN lassen sich "
+    "direkt im Browser ein- und ausschalten. Die Karte wird dabei nicht neu geladen."
 )
 
 picker_result = district_picker(
     geojson=load_map_geojson(),
     selected_keys=sorted(st.session_state.selected_districts),
+    presets=presets,
     key=f"district_picker_{st.session_state.picker_version}",
     default=None,
     height=760,
 )
 
-# The component sends a value only when its own Generate button is pressed.
-# Ordinary polygon clicks and the All/None buttons stay entirely in the browser.
+# Python is contacted only when the Generate button inside the component is pressed.
 if isinstance(picker_result, dict) and picker_result.get("action") == "generate":
     selected = set(picker_result.get("selected_keys", [])) & set(all_keys)
     st.session_state.selected_districts = selected
@@ -103,8 +142,8 @@ if isinstance(picker_result, dict) and picker_result.get("action") == "generate"
             "Bitte wähle mindestens einen Landkreis oder eine kreisfreie Stadt aus.",
         )
 
-    # Remount the browser component after generation so the submitted event
-    # cannot be processed a second time. The selection is passed back in.
+    # Recreate the component with the submitted selection, preventing the same
+    # component event from being processed again on a later Streamlit rerun.
     st.session_state.picker_version += 1
     st.rerun()
 
@@ -115,16 +154,20 @@ if result is not None:
     if error:
         st.warning(error)
     else:
-        st.success(f"**Breitengrad:** {lat:.6f}  |  **Längengrad:** {lon:.6f}")
+        st.success("Eine zufällige GPS-Koordinate wurde generiert.")
         st.code(f"{lat:.6f}, {lon:.6f}", language=None)
-        st.map([{"lat": lat, "lon": lon}])
 
-with st.expander("Hinweise zu den Gebietsgrenzen"):
+        if st.session_state.debug_mode:
+            st.subheader("Debug-Ansicht: Position der generierten Koordinate")
+            st.map([{"lat": lat, "lon": lon}])
+
+with st.expander("Hinweise zur Gebietsauswahl"):
     st.write(
-        "Die Auswahl basiert auf den in data/bavaria.geojson enthaltenen "
-        "Gemeinde- und Gebietsflächen. Diese werden anhand des amtlichen "
-        "Gemeindeschlüssels (AGS) zu den 96 Landkreisen und kreisfreien Städten "
-        "Bayerns zusammengefasst. Die verwendeten Geodaten tragen im Repository "
-        "den Quellenhinweis © GeoBasis-DE / BKG 2013 (Daten verändert); "
-        "die Grenzgeometrien sind daher nicht zwingend auf dem neuesten Stand."
+        "Die Zufallsberechnung verwendet weiterhin die originalen, nicht "
+        "vereinfachten Geometrien aus data/bavaria.geojson. Die Auswahl über "
+        "einen Regierungsbezirk aktiviert bzw. deaktiviert dessen vollständige "
+        "Landkreise und kreisfreien Städte. Die VGN-Schaltfläche arbeitet "
+        "entsprechend mit den vollständigen Landkreisen, in denen laut "
+        "data/vgn.geojson VGN-Gemeinden liegen. Bei Landkreisen, die nur "
+        "teilweise zum VGN gehören, wird also der gesamte Landkreis ausgewählt."
     )
