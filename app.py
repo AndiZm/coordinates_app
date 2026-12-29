@@ -21,6 +21,16 @@ def load_district_data():
 
 
 district_data = load_district_data()
+
+# Streamlit Cloud can temporarily retain a cached BavariaDistricts instance
+# created before district_map_geometries was added to src.py. Build the map-only
+# geometries here as a backwards-compatible fallback if that happens.
+if not hasattr(district_data, "district_map_geometries"):
+    district_data.district_map_geometries = {
+        key: geometry.simplify(0.001, preserve_topology=True)
+        for key, geometry in district_data.district_geometries.items()
+    }
+
 all_keys = list(district_data.districts.keys())
 
 # By default all 96 Bavarian districts are active, as in the previous version.
