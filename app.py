@@ -76,6 +76,12 @@ def load_selection_presets():
             if district_key in data.districts:
                 vgn_keys.add(district_key)
 
+    # The current VGN membership also includes the city of Weiden i.d.OPf.
+    # and Landkreis Neustadt a.d.Waldnaab. Keep these explicit additions so
+    # the preset remains current even if the bundled VGN GeoJSON is older.
+    vgn_keys.update({"09363", "09374"})
+    vgn_keys.intersection_update(data.districts.keys())
+
     return {
         "regierungsbezirke": {
             name: sorted(keys) for name, keys in sorted(by_region.items())
@@ -132,6 +138,9 @@ if isinstance(picker_result, dict) and picker_result.get("action") == "generate"
         try:
             selected_region = district_data.get_region(selected)
             lat, lon = selected_region.generate_random_point()
+            # Round the generated WGS84 coordinates to four decimal places
+            # for display and the optional debug map alike.
+            lat, lon = round(lat, 4), round(lon, 4)
             st.session_state.generated_coordinate = (lat, lon, None)
         except Exception as exc:
             st.session_state.generated_coordinate = (None, None, str(exc))
@@ -155,7 +164,7 @@ if result is not None:
         st.warning(error)
     else:
         st.success("Eine zufällige GPS-Koordinate wurde generiert.")
-        st.code(f"{lat:.6f}, {lon:.6f}", language=None)
+        st.code(f"{lat:.4f}, {lon:.4f}", language=None)
 
         if st.session_state.debug_mode:
             st.subheader("Debug-Ansicht: Position der generierten Koordinate")
